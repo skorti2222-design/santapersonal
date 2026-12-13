@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SantaPERSONAL · Авторизация и HWID</title>
+<style>
+:root{--bg:#0b0e16;--card:rgba(19,24,37,.88);--border:rgba(255,255,255,.11);--accent:#6d97ec;--accent-soft:rgba(109,151,236,.16);--text:#edf1f8;--muted:#8d9caf;--ok:#44d27b;--err:#ef6464}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(640px 380px at 15% 10%,rgba(109,151,236,.15),transparent 65%),radial-gradient(560px 380px at 85% 90%,rgba(74,170,248,.12),transparent 65%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;display:flex;align-items:center;justify-content:center;padding:20px}
+.wrap{width:100%;max-width:440px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:26px;box-shadow:0 24px 64px rgba(0,0,0,.55);backdrop-filter:blur(18px);transition:max-width .18s ease}
+.wrap.wide{max-width:600px}
+.brand{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.brand-title{font-size:20px;font-weight:700;letter-spacing:.2px;background:linear-gradient(90deg,#4aaaf8,#8bbdf4);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.pill{font-size:11px;font-weight:600;color:#a9c5f8;background:var(--accent-soft);border:1px solid rgba(109,151,236,.35);padding:4px 9px;border-radius:999px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:18px}
+.tab{border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:600;padding:9px 10px;border-radius:7px;cursor:pointer;transition:.15s ease}
+.tab.active{background:rgba(109,151,236,.22);color:var(--text)}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.field{margin-bottom:14px}
+.input-wrap{position:relative;display:flex;align-items:center}
+input{width:100%;background:rgba(11,14,22,.72);border:1px solid var(--border);color:var(--text);font-size:14px;padding:11px 12px;border-radius:10px;outline:none;transition:border-color .15s ease}
+input:focus{border-color:var(--accent)}
+.eye{position:absolute;right:10px;background:transparent;border:0;color:var(--muted);font-size:12px;cursor:pointer;padding:4px 6px}
+.btn{width:100%;border:0;background:linear-gradient(135deg,#4f82e6,#6d97ec);color:#fff;font-size:14px;font-weight:600;padding:11px 14px;border-radius:10px;cursor:pointer;transition:opacity .15s ease,transform .08s ease}
+.btn:hover{opacity:.94}.btn:active{transform:scale(.99)}.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-ghost{background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--text)}
+.msg{margin-top:12px;font-size:12.5px;min-height:18px;color:var(--err)}.msg.ok{color:var(--ok)}
+.hidden{display:none!important}
+.profile-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.profile-name{font-size:18px;font-weight:700}
+.rank-badge{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;background:rgba(109,151,236,.2);border:1px solid rgba(109,151,236,.45);color:#8bbdf4}
+.rank-OWNER{background:rgba(245,196,81,.18);border-color:rgba(245,196,81,.45);color:#f5c451}
+.rank-ADMIN{background:rgba(230,73,73,.18);border-color:rgba(230,73,73,.45);color:#ff8b8b}
+.rank-TESTER{background:rgba(68,210,123,.16);border-color:rgba(68,210,123,.42);color:#44d27b}
+.rank-USER{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.24);color:#c4cfdb}
+.hwid-box{background:rgba(11,14,22,.85);border:1px solid rgba(109,151,236,.35);border-radius:12px;padding:13px;margin-bottom:14px}
+.hwid-label{font-size:11px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.6px}
+.hwid-val{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;color:#edf1f8;word-break:break-all;user-select:all;line-height:1.45}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.meta-row{display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;color:var(--muted)}
+.meta-row strong{color:var(--text);font-weight:600}
+.hint{margin-top:12px;font-size:12px;line-height:1.5;color:var(--muted);background:rgba(255,255,255,.035);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+code{color:#a9c5f8;font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
+.owner-panel{margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
+.owner-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.owner-title{font-size:14px;font-weight:700;color:var(--text)}
+.owner-tools{display:flex;gap:8px;margin-bottom:10px}
+.owner-tools input{padding:8px 10px;font-size:13px}
+.btn-mini{width:auto;padding:7px 11px;font-size:12px;border-radius:8px;white-space:nowrap}
+.users-list{display:flex;flex-direction:column;gap:8px;max-height:310px;overflow-y:auto;padding-right:2px}
+.user-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(11,14,22,.65);border:1px solid var(--border);border-radius:10px;padding:9px 11px}
+.user-info{min-width:0}
+.user-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.user-login{font-size:13.5px;font-weight:600;color:var(--text);word-break:break-word}
+.user-sub{font-size:11.5px;color:var(--muted);margin-top:3px}
+.user-ctrl{display:flex;align-items:center;gap:6px;flex-shrink:0}
+select{background:rgba(19,24,37,.95);border:1px solid var(--border);color:var(--text);font-size:12px;font-weight:600;padding:6px 8px;border-radius:8px;outline:none;cursor:pointer}
+select:focus{border-color:var(--accent)}
+@media (max-width:520px){.user-row{flex-direction:column;align-items:stretch}.user-ctrl{justify-content:flex-end}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="brand"><div class="brand-title">SantaPERSONAL</div><div class="pill">MC 1.21.11 · HWID</div></div>
+<div id="auth-view">
+<div class="tabs"><button class="tab active" id="tab-register" type="button">Регистрация</button><button class="tab" id="tab-login" type="button">Вход</button></div>
+<form id="auth-form">
+<div class="field"><label for="login-input">Логин (отобразится в профиле мода)</label><input id="login-input" type="text" autocomplete="username" placeholder="Например: Santamorera" maxlength="24" required></div>
+<div class="field"><label for="pass-input">Пароль</label><div class="input-wrap"><input id="pass-input" type="password" autocomplete="new-password" placeholder="Минимум 6 символов" maxlength="128" required><button class="eye" id="toggle-pass" type="button">Показать</button></div></div>
+<button class="btn" id="submit-btn" type="submit">Создать аккаунт и получить HWID</button>
+<div class="msg" id="auth-msg"></div>
+</form>
+</div>
+<div id="profile-view" class="hidden">
+<div class="profile-head"><div><div class="profile-name" id="p-login">—</div><span class="rank-badge" id="p-rank">TESTER</span></div><button class="btn btn-ghost" id="logout-btn" type="button" style="width:auto;padding:7px 12px;font-size:12px">Выйти</button></div>
+<div class="hwid-box"><div class="hwid-label">Твой личный HWID</div><div class="hwid-val" id="p-hwid">—</div></div>
+<div class="actions"><button class="btn" id="copy-btn" type="button">Скопировать HWID</button><button class="btn btn-ghost" id="dl-btn" type="button">Скачать hwid.txt</button></div>
+<div class="meta-row"><span>ID аккаунта</span><strong id="p-id">—</strong></div>
+<div class="meta-row"><span>Статус доступа</span><strong style="color:var(--ok)">Активен</strong></div>
+<div class="meta-row"><span>Дата создания</span><strong id="p-date">—</strong></div>
+<div class="msg ok" id="profile-msg"></div>
+<div class="hint">Вставь свой HWID в файл <code>config/santapersonal/hwid.txt</code> (создаётся при первом запуске мода) или положи <code>hwid.txt</code> в папку <code>mods</code>, затем запускай Minecraft.</div>
+<div id="owner-panel" class="owner-panel hidden">
+<div class="owner-head"><div class="owner-title">Управление ролями</div><button class="btn btn-ghost btn-mini" id="refresh-users-btn" type="button">Обновить</button></div>
+<div class="owner-tools"><input id="user-search" type="text" placeholder="Поиск по логину..." maxlength="24"></div>
+<div class="users-list" id="users-list"></div>
+<div class="msg" id="owner-msg"></div>
+</div>
+</div>
+</div>
+<script>
+const API_BASE="https://qoksssdzctamcvkwxegu.supabase.co/functions/v1/hwid-auth";
+const TOKEN_KEY="santapersonal_sid";
+let mode="register",currentUser=null;
+const RANKS=["USER","TESTER","ADMIN","OWNER"];
+const wrapBox=document.querySelector(".wrap"),authView=document.getElementById("auth-view"),profileView=document.getElementById("profile-view"),tabReg=document.getElementById("tab-register"),tabLog=document.getElementById("tab-login"),submitBtn=document.getElementById("submit-btn"),authMsg=document.getElementById("auth-msg"),profileMsg=document.getElementById("profile-msg"),passInput=document.getElementById("pass-input"),ownerPanel=document.getElementById("owner-panel"),usersList=document.getElementById("users-list"),ownerMsg=document.getElementById("owner-msg"),userSearch=document.getElementById("user-search");
+function apiFetch(path,opts={}){const headers=Object.assign({},opts.headers||{});const tok=localStorage.getItem(TOKEN_KEY);if(tok)headers["Authorization"]="Bearer "+tok;return fetch(API_BASE+path,Object.assign({},opts,{headers}))}
+function setMode(next){mode=next;tabReg.classList.toggle("active",next==="register");tabLog.classList.toggle("active",next==="login");submitBtn.textContent=next==="register"?"Создать аккаунт и получить HWID":"Войти в профиль";passInput.autocomplete=next==="register"?"new-password":"current-password";authMsg.textContent=""}
+tabReg.addEventListener("click",()=>setMode("register"));tabLog.addEventListener("click",()=>setMode("login"));
+document.getElementById("toggle-pass").addEventListener("click",(e)=>{const h=passInput.type==="password";passInput.type=h?"text":"password";e.currentTarget.textContent=h?"Скрыть":"Показать"});
+function showProfile(u){currentUser=u;authView.classList.add("hidden");profileView.classList.remove("hidden");document.getElementById("p-login").textContent=u.login;const r=document.getElementById("p-rank");r.textContent=u.rank||"TESTER";r.className="rank-badge rank-"+(u.rank||"TESTER");document.getElementById("p-hwid").textContent=u.hwid||"—";document.getElementById("p-id").textContent="ID "+u.id;document.getElementById("p-date").textContent=u.created_at?new Date(u.created_at).toLocaleDateString("ru-RU"):"—";profileMsg.textContent="";const isOwner=u.rank==="OWNER";wrapBox.classList.toggle("wide",isOwner);ownerPanel.classList.toggle("hidden",!isOwner);if(isOwner){loadUsers()}else{usersList.textContent="";ownerMsg.textContent=""}}
+function renderUsers(list){usersList.textContent="";if(!list||list.length===0){const empty=document.createElement("div");empty.className="user-sub";empty.textContent="Пользователи не найдены";usersList.appendChild(empty);return}for(const u of list){const row=document.createElement("div");row.className="user-row";const info=document.createElement("div");info.className="user-info";const top=document.createElement("div");top.className="user-top";const name=document.createElement("span");name.className="user-login";name.textContent=u.login+(currentUser&&u.id===currentUser.id?" (вы)":"");const badge=document.createElement("span");badge.className="rank-badge rank-"+u.rank;badge.style.marginTop="0";badge.textContent=u.rank;top.appendChild(name);top.appendChild(badge);const sub=document.createElement("div");sub.className="user-sub";sub.textContent="ID "+u.id+(u.hwid_hint?" · "+u.hwid_hint:"");info.appendChild(top);info.appendChild(sub);const ctrl=document.createElement("div");ctrl.className="user-ctrl";const sel=document.createElement("select");for(const rk of RANKS){const opt=document.createElement("option");opt.value=rk;opt.textContent=rk;if(rk===u.rank)opt.selected=true;sel.appendChild(opt)}const saveBtn=document.createElement("button");saveBtn.type="button";saveBtn.className="btn btn-mini";saveBtn.textContent="Сохранить";if(currentUser&&u.id===currentUser.id){sel.disabled=true;saveBtn.disabled=true}saveBtn.addEventListener("click",async()=>{saveBtn.disabled=true;ownerMsg.className="msg";ownerMsg.textContent="";try{const res=await apiFetch("/admin/users/rank",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({userId:u.id,rank:sel.value})});const data=await res.json();if(!res.ok||!data.ok){ownerMsg.textContent=data.error||"Не удалось обновить роль";return}u.rank=data.user.rank;badge.textContent=data.user.rank;badge.className="rank-badge rank-"+data.user.rank;ownerMsg.className="msg ok";ownerMsg.textContent="Роль "+u.login+" изменена на "+data.user.rank}catch{ownerMsg.textContent="Ошибка сети при смене роли"}finally{saveBtn.disabled=false}});ctrl.appendChild(sel);ctrl.appendChild(saveBtn);row.appendChild(info);row.appendChild(ctrl);usersList.appendChild(row)}}
+async function loadUsers(){if(!currentUser||currentUser.rank!=="OWNER")return;ownerMsg.className="msg";ownerMsg.textContent="";try{const q=userSearch.value.trim();const url=q?"/admin/users?q="+encodeURIComponent(q):"/admin/users";const res=await apiFetch(url);const data=await res.json();if(!res.ok||!data.ok){ownerMsg.textContent=data.error||"Не удалось загрузить список";return}renderUsers(data.users)}catch{ownerMsg.textContent="Ошибка загрузки пользователей"}}
+document.getElementById("refresh-users-btn").addEventListener("click",loadUsers);let searchTimer=null;userSearch.addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(loadUsers,220)});
+document.getElementById("auth-form").addEventListener("submit",async(e)=>{e.preventDefault();authMsg.textContent="";submitBtn.disabled=true;try{const res=await apiFetch(mode==="register"?"/register":"/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({login:document.getElementById("login-input").value,password:passInput.value})});const data=await res.json();if(!res.ok||!data.ok){authMsg.textContent=data.error||"Ошибка запроса";return}if(data.token)localStorage.setItem(TOKEN_KEY,data.token);passInput.value="";showProfile(data.user)}catch{authMsg.textContent="Не удалось связаться с сервером"}finally{submitBtn.disabled=false}});
+document.getElementById("logout-btn").addEventListener("click",async()=>{localStorage.removeItem(TOKEN_KEY);currentUser=null;wrapBox.classList.remove("wide");ownerPanel.classList.add("hidden");usersList.textContent="";ownerMsg.textContent="";profileView.classList.add("hidden");authView.classList.remove("hidden")});
+document.getElementById("copy-btn").addEventListener("click",async()=>{if(!currentUser||!currentUser.hwid)return;await navigator.clipboard.writeText(currentUser.hwid);profileMsg.textContent="HWID скопирован в буфер обмена"});
+document.getElementById("dl-btn").addEventListener("click",()=>{if(!currentUser||!currentUser.hwid)return;const content="# SantaPERSONAL HWID ("+currentUser.login+")\n"+currentUser.hwid+"\n";const blob=new Blob([content],{type:"text/plain;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="hwid.txt";a.click();URL.revokeObjectURL(a.href);profileMsg.textContent="Файл hwid.txt скачан"});
+(async function(){try{if(!localStorage.getItem(TOKEN_KEY))return;const res=await apiFetch("/me");if(!res.ok){localStorage.removeItem(TOKEN_KEY);return}const data=await res.json();if(data&&data.ok&&data.user)showProfile(data.user)}catch{}})();
+</script>
+</body>
+</html>
